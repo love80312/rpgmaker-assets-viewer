@@ -185,6 +185,8 @@ function keyFor(path) {
 // the files. Without one the file fails and the toolbar offers Enter key.
 const NO_KEY_MSG = 'No key: this game has no data/System.json here. Open the game\'s main folder, or use Enter key.';
 function decryptWithKey(buffer, path) {
+  const png = typeof restorePng === 'function' && restorePng(buffer);   // PNGs need no key
+  if (png) return png;
   const key = path == null ? S.key : keyFor(path);
   if (!key) {
     const err = new Error(NO_KEY_MSG);

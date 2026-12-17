@@ -153,7 +153,7 @@ async function loadRGSSAD(file) {
   const foreign = foreignEngine([file.name]);
   if (foreign) {
     noteEngine(foreign);
-    const e = new Error(`"${file.name}" is a ${foreign} archive. MakerLens Assets opens RPG Maker archives only (.rgssad, .rgss2a, .rgss3a).`);
+    const e = new Error(`"${file.name}" is a ${foreign} archive. This tool opens RPG Maker archives only (.rgssad, .rgss2a, .rgss3a).`);
     e.kind = 'format';
     throw e;
   }
@@ -680,7 +680,7 @@ async function openPickedFiles(picked, way = 'files_pick') {
   const sys = picked.find(f => /^System\.json$/i.test(f.name));
   let key = '', system = null;   // System.json picked with the files: the key, and MV or MZ (mvmzEngine)
   if (sys) { try { system = JSON.parse(await sys.text()); key = parseKeyInput(system.encryptionKey) || ''; } catch {} }
-  const enc = media.find(f => isEncrypted(f.name));
+  const enc = media.find(f => isEncrypted(f.name) && AUDIO_EXT.test(f.name));   // images need no key
   if (enc && !key) {
     askKey(k => keyError(enc, k), k => openLooseFiles(media, k, way, system));
     return;

@@ -10,80 +10,11 @@
      anonymous page counter (js/analytics.js) and to the feedback endpoint, which is only
      called when the user taps a star or presses Send (js/feedback.js). Game files and keys cannot leave the browser.
      If you edit the inline theme script below, update its sha256 hash here. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4y43hFgwC1OkJEl8rt2hTAZwj1vpL1XrKqU9Jg4KOXk='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://makerlens.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://feedback.kokoroou.workers.dev https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>RPG Maker Asset Viewer — Images, Audio, Archives | MakerLens</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4y43hFgwC1OkJEl8rt2hTAZwj1vpL1XrKqU9Jg4KOXk='; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RPG Maker 素材檢視器</title>
 <meta name="description" content="Open an RPG Maker game in your browser and view its images, sprites and audio, archives included. For 2000, 2003, XP, VX, VX Ace, MV and MZ. Free, no account.">
 <meta name="keywords" content="RPG Maker asset viewer, RPG Maker image viewer, rpgmvp viewer, rpgmvo viewer, RGSSAD viewer, RPG Maker 2000 2003 XP VX VX Ace MV MZ asset viewer">
-<link rel="canonical" href="https://makerlens.kokoroou.com/assets/"> <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity -- a canonical URL, not a fetched resource -->
 <meta name="google-site-verification" content="D46-YM3xEG9mxpWY-GFgkCDtK37Q7nqxAwHNLEpttl8" />
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="MakerLens">
-<meta property="og:url" content="https://makerlens.kokoroou.com/assets/">
-<meta property="og:title" content="RPG Maker Asset Viewer — Images, Audio, Archives | MakerLens">
-<meta property="og:description" content="Open an RPG Maker game in your browser and view its images, sprites and audio, archives included. For 2000, 2003, XP, VX, VX Ace, MV and MZ. Free, no account.">
-<meta property="og:image" content="https://makerlens.kokoroou.com/assets/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MakerLens — view RPG Maker assets in your browser">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RPG Maker Asset Viewer — Images, Audio, Archives | MakerLens">
-<meta name="twitter:description" content="Open an RPG Maker game in your browser and view its images, sprites and audio, archives included. For 2000, 2003, XP, VX, VX Ace, MV and MZ. Free, no account.">
-<meta name="twitter:image" content="https://makerlens.kokoroou.com/assets/og-image.png">
-<meta name="twitter:image:alt" content="MakerLens — view RPG Maker assets in your browser">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "@id": "https://makerlens.kokoroou.com/assets/#app",
-  "name": "MakerLens Assets",
-  "alternateName": ["MakerLens RPG Maker Asset Viewer", "MakerLens"],
-  "description": "Browser-based tool to view and preview the images and audio of RPG Maker 2000, 2003, XP, VX, VX Ace, MV and MZ games. Supports 2000/2003 .xyz images, RGSSAD archives and .rpgmvp, .png_, .rpgmvo, .ogg_. Files are processed locally and never uploaded.",
-  "url": "https://makerlens.kokoroou.com/assets/",
-  "image": "https://makerlens.kokoroou.com/assets/og-image.png",
-  "screenshot": "https://makerlens.kokoroou.com/assets/screenshots/start-laptop.png",
-  "isAccessibleForFree": true,
-  "applicationCategory": "MultimediaApplication",
-  "operatingSystem": "Any (web browser)",
-  "isPartOf": { "@type": "WebSite", "@id": "https://makerlens.kokoroou.com/#website", "name": "MakerLens", "url": "https://makerlens.kokoroou.com/" },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "featureList": [
-    "View RPG Maker 2000/2003 .xyz images as PNG",
-    "Open RGSSAD archives (.rgssad, .rgss2a, .rgss3a) for XP, VX, VX Ace",
-    "View RPG Maker MV/MZ encrypted assets (.rpgmvp, .png_, .rpgmvo, .ogg_)",
-    "Preview images and OGG/M4A audio in the browser",
-    "Search files by name, filter by type, image size and audio length",
-    "Download individual assets or entire folders as ZIP",
-    "100% client-side processing — files are never uploaded"
-  ],
-  "author": {
-    "@type": "Person",
-    "@id": "https://makerlens.kokoroou.com/#author",
-    "name": "Trương Tuấn Anh",
-    "url": "https://github.com/Kokoroou"
-  },
-  "license": "https://opensource.org/licenses/MIT"
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "MakerLens",
-      "item": "https://makerlens.kokoroou.com/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "MakerLens Assets",
-      "item": "https://makerlens.kokoroou.com/assets/"
-    }
-  ]
-}
-</script>
 <script src="js/lens-gate.js"></script>
 <link rel="stylesheet" href="css/moved.css">
 <link rel="stylesheet" href="css/tokens.css">
@@ -136,14 +67,14 @@
 
 <!-- ╔════ HEADER ════╗ -->
 <header id="header">
-  <h1 class="lens-only lens-sr">MakerLens Assets</h1>
+  <h1 class="lens-only lens-sr">RPG Maker 素材檢視器</h1>
   <div id="brand" translate="no">
-    <a id="logo" href="https://makerlens.kokoroou.com/" title="MakerLens home" aria-label="MakerLens home page">
+    <a id="logo" href="./" title="RPG Maker 素材檢視器" aria-label="RPG Maker 素材檢視器">
       <span class="logo-mark"><svg width="18" height="18" aria-hidden="true"><use href="#i-logo"/></svg><svg class="lens-only" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect class="lp" x="7" y="7" width="2" height="2"/><rect class="lp" x="9" y="9" width="2" height="2"/><rect class="lp" x="11" y="7" width="2" height="2"/></svg></span>
-      <span class="logo-full">Maker<span>Lens</span></span>
+      <span class="logo-full">RPG Maker 素材檢視器</span>
       <span class="logo-abbr">M<span>L</span></span>
     </a>
-    <a class="logo-sub" id="logo-tool" href="./" title="MakerLens Assets start page" aria-label="MakerLens Assets start page">Assets</a>
+    <a class="logo-sub" id="logo-tool" style="display:none" href="./" title="MakerLens Assets start page" aria-label="MakerLens Assets start page">Assets</a>
   </div>
 
   <div id="search-wrap" role="search">
@@ -162,7 +93,7 @@
       <span class="bg-load-label">Indexing</span><span class="bg-load-pct"></span>
     </button>
     <span id="count-badge" aria-live="polite"></span>
-    <div class="tool-switch" id="switch-tool" role="group" aria-label="MakerLens tools">
+    <div class="tool-switch" style="display:none" id="switch-tool" role="group" aria-label="MakerLens tools">
       <span class="ts-seg" aria-current="page">
         <svg width="16" height="16" aria-hidden="true"><use href="#i-grid"/></svg><span>Assets</span>
       </span>
@@ -234,10 +165,7 @@
         <div class="privacy-note">
           <svg width="16" height="16" aria-hidden="true"><use href="#i-shield"/></svg>
           <strong>Your files never leave your device</strong>
-          <span class="pn-links"><span class="sep">·</span> <a href="faq.html">FAQ</a>
-          <span class="sep">·</span> <a href="https://makerlens.kokoroou.com/privacy.html">Privacy</a>
-          <span class="sep lens-only">·</span> <a class="lens-only" href="https://makerlens.kokoroou.com/terms.html">Terms</a>
-          <span class="sep lens-only">·</span> <a class="lens-only" href="https://makerlens.kokoroou.com/copyright.html">Copyright</a></span>
+          
         </div>
       </div>
     </div>
@@ -367,9 +295,9 @@
 
     <h2 class="about-logo" id="about-title">
       <span class="logo-mark"><svg width="18" height="18" aria-hidden="true"><use href="#i-logo"/></svg><svg class="lens-only" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect class="lp" x="7" y="7" width="2" height="2"/><rect class="lp" x="9" y="9" width="2" height="2"/><rect class="lp" x="11" y="7" width="2" height="2"/></svg></span>
-      <span>Maker<span>Lens</span><em class="logo-sub">Assets</em></span>
+      <span>RPG Maker 素材檢視器</span>
     </h2>
-    <div class="about-sub">Browser-based viewer for RPG Maker game assets — part of <a href="https://makerlens.kokoroou.com/">MakerLens</a></div>
+    <div class="about-sub">改作自 <a href="https://github.com/Kokoroou/rpgmaker-assets-viewer">Kokoroou/rpgmaker-assets-viewer</a>（MIT）</div>
 
     <div class="about-section">
       <div class="about-section-title">How to use</div>
@@ -378,8 +306,6 @@
         <li>Browse folders in the sidebar and click any asset to preview it; the preview's download button saves that file.</li>
         <li>Drag the sidebar edge to resize it. Resize and theme preferences are saved automatically.</li>
       </ol>
-      <p class="about-more">More questions? See the <a href="faq.html">FAQ</a>.</p>
-      <p class="about-more">Want to read the game's dialogue and choices, or play its scenes? Open <a href="https://makerlens.kokoroou.com/events/">MakerLens Events</a>.</p>
     </div>
 
     <div class="about-section">
@@ -402,7 +328,7 @@
     <div class="about-note">
       <div class="note-row">
         <svg width="18" height="18" aria-hidden="true"><use href="#i-shield"/></svg>
-        <span><strong>Private:</strong> your files never leave your device. <a href="https://makerlens.kokoroou.com/privacy.html">Privacy</a></span>
+        <span><strong>Private:</strong> your files never leave your device.</span>
       </div>
       <div class="note-row">
         <svg width="18" height="18" aria-hidden="true"><use href="#i-scale"/></svg>
@@ -410,7 +336,7 @@
       </div>
       <div class="note-row">
         <svg width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg>
-        <span><strong>Open source</strong> (MIT): <a href="https://github.com/Kokoroou/rpgmaker-assets-viewer">GitHub</a> · <a href="https://github.com/Kokoroou/makerlens/discussions" rel="noopener">Discussions</a></span>
+        <span><strong>Open source</strong> (MIT)</span>
       </div>
     </div>
   </div>
@@ -590,6 +516,7 @@
 <script src="js/xyz.js"></script>
 <script src="js/state.js"></script>
 <script src="js/decrypt-mvmz.js"></script>
+<script src="js/key-tool.js"></script>
 <script src="js/decrypt-rgssad.js"></script>
 <script src="js/audio-loop.js"></script>
 <script src="js/sprite.js"></script>
@@ -601,7 +528,6 @@
 <script src="js/dupes.js"></script>
 <script src="js/filters.js"></script>
 <script src="js/app.js"></script>
-<script src="js/feedback.js"></script>
-<script src="js/analytics.js"></script>
+<script src="js/zh-tw.js"></script>
 </body>
 </html>
