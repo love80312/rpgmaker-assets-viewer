@@ -602,29 +602,22 @@ function showGrid() {
 }
 
 // ─── Events: Theme toggle ─────────────────────────────
-// Default follows the OS (prefers-color-scheme). Clicking flips to the other
-// theme; picking the one the OS already uses clears the override again, so the
-// page goes back to following the system.
-const _darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
-const _sysTheme = () => _darkMQ.matches ? 'dark' : 'light';
-const _curTheme = () => document.documentElement.dataset.theme || _sysTheme();
+// Fork: eye-care (default) → dark → light.
+const _THEMES = ['eye', 'dark', 'light'];
+const _nextTheme = () => _THEMES[(_THEMES.indexOf(document.documentElement.dataset.theme || 'eye') + 1) % 3];
 
 function _syncThemeLabel() {
-  const next = _curTheme() === 'dark' ? 'light' : 'dark';
-  EL.themeToggle.title = `Switch to ${next} theme`;
-  EL.themeToggle.setAttribute('aria-label', `Switch to ${next} theme`);
+  const name = _nextTheme() === 'eye' ? 'eye-care' : _nextTheme();
+  EL.themeToggle.title = `Switch to ${name} theme`;
+  EL.themeToggle.setAttribute('aria-label', `Switch to ${name} theme`);
 }
 
 EL.themeToggle.addEventListener('click', () => {
-  const html = document.documentElement;
-  const next = _curTheme() === 'dark' ? 'light' : 'dark';
-  try {
-    if (next === _sysTheme()) { delete html.dataset.theme; localStorage.removeItem('theme'); }
-    else                      { html.dataset.theme = next; localStorage.setItem('theme', next); }
-  } catch { html.dataset.theme = next; }
+  const next = _nextTheme();
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch {}
   _syncThemeLabel();
 });
-_darkMQ.addEventListener?.('change', _syncThemeLabel);
 _syncThemeLabel();
 
 // ─── Events: Folder picker ────────────────────────────

@@ -1,6 +1,51 @@
 // Fork addition: Traditional Chinese (Taiwan) UI. Translates the DOM; upstream strings stay untouched.
 (() => {
-const T = new Map(`Search files|搜尋檔案
+if (window.LANG === 'en') return;
+const T = new Map(`Switch to English|Switch to English
+Assets|素材
+Carry on with|要繼續開啟
+from MakerLens Events?|（來自事件檢視器）嗎？
+Your browser asks once more before this page may read it. Nothing is uploaded.|瀏覽器會再詢問一次是否允許讀取，不會上傳任何資料。
+Allow and open|允許並開啟
+Enter|Enter 鍵
+Space|空白鍵
+for personal use with games you own or have permission to study. Redistributing extracted assets may violate the game's license or copyright.|僅供個人處理自己擁有或獲准研究的遊戲。散布取出的素材可能違反遊戲授權條款或著作權。
+Legal:|法律聲明：
+Legal notice|法律聲明
+Open source|開放原始碼
+Made on this device and sent nowhere. Your folder name is shown as [folder]; read the rest before you share it.|內容僅在本機產生，不會傳送。資料夾名稱以 [folder] 顯示；分享前請先檢查其餘內容。
+Ask in Discussions|前往原專案討論區
+A game published with rpgmaker-web-toolkit, even if it is private|以 rpgmaker-web-toolkit 發布的遊戲，私人遊戲也可以
+Link made in the game (|在遊戲中產生的連結（
+⚙ → Share → MakerLens link|⚙ → Share → MakerLens link
+The link holds a read-only key. This page sends it only to the game's own site, never to MakerLens, and forgets it when you close the tab. The game does not have to be public.|連結內含唯讀金鑰。本頁只會將它傳給該遊戲自己的網站，不會傳給 MakerLens，關閉分頁後即清除。遊戲不必公開。
+How to make a link|如何產生連結
+Close search|關閉搜尋
+Scan folders|掃描資料夾
+Detect game|偵測遊戲
+Index files|建立檔案索引
+Thumbnails on screen|畫面上的縮圖
+Read archive|讀取封存檔
+Decrypt file table|解密檔案表
+Index media|建立素材索引
+Connect to the game|連線到遊戲
+No media found|找不到素材
+Access was not allowed. Choose the folder with Select Game Folder instead.|未獲得存取權限，請改用「選擇遊戲資料夾」。
+Could not reach the game. Check the link and your connection.|無法連線到遊戲，請檢查連結與網路。
+Only games published with the toolkit (an https://….workers.dev address) can be opened this way.|只有用該工具組發布的遊戲（https://….workers.dev 網址）能用此方式開啟。
+Open a game link|開啟遊戲連結
+Paste the link made by the toolkit.|請貼上工具組產生的連結。
+The game address in the link is not valid.|連結中的遊戲網址無效。
+The game’s file list is not readable.|無法讀取遊戲的檔案清單。
+The game’s sign-in page answered instead of the game. Ask its owner for a new link (made in the game: ⚙ → Share → MakerLens link; the owner may need to run rwk deploy once more).|回應的是登入頁面而非遊戲。請向擁有者索取新連結（遊戲內 ⚙ → Share → MakerLens link；擁有者可能需要重新執行 rwk deploy）。
+The link’s token looks damaged. Copy the whole link again.|連結中的權杖似乎已損壞，請重新複製完整連結。
+This game does not support MakerLens links yet. Its owner has to update the toolkit and publish it again.|此遊戲尚不支援此類連結，擁有者需更新工具組並重新發布。
+This game lists no images or audio.|此遊戲沒有列出任何圖片或音訊。
+This is not a MakerLens link. It should look like …/#game=https://…workers.dev&t=…|連結格式不符，應類似 …/#game=https://…workers.dev&t=…
+This link has expired or was stopped. Ask the owner of the game for a new one.|連結已過期或停用，請向遊戲擁有者索取新連結。
+Selected: press Ctrl+C|已選取，請按 Ctrl+C
+Copied|已複製
+Search files|搜尋檔案
 Search files…|搜尋檔案…
 Search files (/)|搜尋檔案（/）
 Search|搜尋
@@ -8,6 +53,7 @@ Show indexing progress|顯示索引進度
 Indexing|建立索引中
 About|關於
 Toggle theme|切換主題
+Switch to eye-care theme|切換為護眼主題
 Switch to dark theme|切換為深色主題
 Switch to light theme|切換為淺色主題
 Open game folder|開啟遊戲資料夾
@@ -125,6 +171,11 @@ not encrypted|未加密
 encrypted|已加密
 MIDI: browsers cannot play it. Download it to play it in a media player.|瀏覽器無法播放 MIDI，請下載後用媒體播放器播放。`.split('\n').map(l => l.split('|')));
 const P = [
+  [/^([\d,]+) images? · ([\d,]+) audio$/, '$1 張圖片 · $2 個音訊'],
+  [/^([\d,]+) images?$/, '$1 張圖片'], [/^([\d,]+) audio$/, '$1 個音訊'],
+  [/^([\d,]+) entries$/, '$1 個項目'],
+  [/^The game answered with an error \((\d+)\)\.$/, '遊戲回應錯誤（$1）。'],
+  [/^"(.*)" is a (.*) archive\..*$/, '「$1」是 $2 封存檔，本工具只能開啟 RPG Maker 封存檔。'],
   [/^Indexing ([\d,]+) \/ ([\d,]+) files$/, '索引中 $1／$2 個檔案'],
   [/^([\d,]+) files? in this game$/, '此遊戲共 $1 個檔案'],
   [/^([\d,]+) (?:files?|items?)$/, '$1 個檔案'],
