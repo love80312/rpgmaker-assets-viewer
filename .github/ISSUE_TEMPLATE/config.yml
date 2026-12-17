@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Questions, ideas and games that will not open
-    url: https://github.com/Kokoroou/makerlens/discussions
-    about: Ask or share in MakerLens Discussions.
-  - name: Privacy – what the site sends
-    url: https://makerlens.kokoroou.com/privacy.html
-    about: MakerLens processes your files only in your browser.
