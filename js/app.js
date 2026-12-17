@@ -423,7 +423,8 @@ function openLooseFiles(files, key = '', way = 'files_pick', system = null) {
     Loader.open({ kind: 'files', name: `${files.length} file${files.length === 1 ? '' : 's'}`, steps: ['index'] });
     Loader.step('index', 'active', `0 / ${fmtNum(files.length)}`);
     const map = new Map(), list = [];
-    for (const f of files) {
+    const before = S.files.loose ? [...S.files.values()].map(e => e._file) : [];
+    for (const f of [...before, ...files.filter(f => !before.some(b => b.name === f.name && b.size === f.size && b.lastModified === f.lastModified))]) {
       let path = f.name;
       for (let n = 2; map.has(path); n++) path = `${n}_${f.name}`;
       const isAudio = AUDIO_EXT.test(f.name);
@@ -434,6 +435,7 @@ function openLooseFiles(files, key = '', way = 'files_pick', system = null) {
     Loader.progress(1, 1);
     Loader.step('index', 'done', mediaSummary(map));
     noteEngine(mvmzEngine(system, list) || layoutEngine(list) || (system ? 'MV/MZ' : ''));
+    map.loose = true;
     commitLibrary(map, new Map([['__root__', list]]), key);
   }, way);
 }
@@ -673,7 +675,7 @@ async function openPickedFiles(picked, way = 'files_pick') {
   const sys = picked.find(f => /^System\.json$/i.test(f.name));
   let key = '', system = null;   // System.json picked with the files: the key, and MV or MZ (mvmzEngine)
   if (sys) { try { system = JSON.parse(await sys.text()); key = parseKeyInput(system.encryptionKey) || ''; } catch {} }
-  const enc = media.find(f => isEncrypted(f.name) && AUDIO_EXT.test(f.name));   // images need no key
+  const enc = media.find(f => /\.(rpgmvm|m4a_)$/i.test(f.name));   // PNG and OGG need no key
   if (enc && !key) {
     askKey(k => keyError(enc, k), k => openLooseFiles(media, k, way, system));
     return;

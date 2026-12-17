@@ -185,9 +185,10 @@ function keyFor(path) {
 // the files. Without one the file fails and the toolbar offers Enter key.
 const NO_KEY_MSG = 'No key: this game has no data/System.json here. Open the game\'s main folder, or use Enter key.';
 function decryptWithKey(buffer, path) {
-  const png = typeof restorePng === 'function' && restorePng(buffer);   // PNGs need no key
+  const png = typeof restorePng === 'function' && (restorePng(buffer) || restoreOgg(buffer));   // no key needed
   if (png) return png;
-  const key = path == null ? S.key : keyFor(path);
+  let key = path == null ? S.key : keyFor(path);
+  if (!key && typeof savedKey === 'function' && savedKey() && keyOpens(buffer, savedKey(), true)) key = savedKey();
   if (!key) {
     const err = new Error(NO_KEY_MSG);
     err.noKey = true;
@@ -598,14 +599,14 @@ function _lbClose() {
   _preloadGen++;   // stop preloading neighbours
   EL.lbAudio.pause();
   EL.lightbox.classList.remove('open');
-  _lbReset();
+  _lbPanning = false;   // keep zoom between files
   Dupes.refresh();   // a grid rebuild may have waited for the lightbox to close
   Filter.refresh();
   if (wasOpen && typeof Feedback !== 'undefined') Feedback.noteUse();   // a main feature used (js/feedback.js)
 }
 
 function lbMove(d) {
-  _lbReset();
+  _lbPanning = false;   // keep zoom between files
   const n = S.currentMedia.length;
   S.lbIdx = (S.lbIdx + d + n) % n;
   loadLbEntry(S.lbIdx);
@@ -661,7 +662,9 @@ async function _loadLbEntry(idx) {
   if (!entry) return;
 
   const dispName = canonicalExt(entry.name.split('/').pop());
-  EL.lbName.textContent    = dispName;
+  const dirs = path.split('/').slice(0, -1);
+  EL.lbName.textContent    = (dirs.length ? (dirs.length > 2 ? '...\\' : '') + dirs.slice(-2).join('\\') + '\\' : '') + dispName;
+  EL.lbName.title = path;
   EL.lbMeta.textContent    = '';
   const copies = Dupes.copiesOf(path);
   EL.lbMeta.title = copies.length ? `Same content as:\n${copies.join('\n')}` : '';

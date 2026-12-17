@@ -1,7 +1,29 @@
 // Fork addition: Traditional Chinese (Taiwan) UI. Translates the DOM; upstream strings stay untouched.
 (() => {
 if (window.LANG === 'en') return;
-const T = new Map(`Switch to English|Switch to English
+const T = new Map(`Top folder|最上層資料夾
+Same content, other name|內容相同、名稱不同
+Same content|內容相同
+Duplicates|重複檔案
+ROOT|根目錄
+(root)|（根目錄）
+Root|根目錄
+Files whose content also exists at another path|其他路徑也有相同內容的檔案
+Unique only is on: identical copies are hidden|已啟用僅顯示不重複：相同副本已隱藏
+Unique only: hide identical copies in every folder|僅顯示不重複：隱藏所有資料夾中的相同副本
+Checking for duplicates…|正在檢查重複檔案…
+No duplicates found|沒有找到重複檔案
+Reading sizes and lengths…|正在讀取尺寸與長度…
+Matching files appear as they are checked|符合的檔案會在檢查後陸續顯示
+No files match the filter|沒有符合篩選條件的檔案
+Try a different keyword or widen the filter|請換關鍵字或放寬篩選條件
+Widen the ranges or clear the filter|請放寬範圍或清除篩選
+No media files in this folder|此資料夾沒有媒體檔案
+Only images and audio are shown|僅顯示圖片與音訊
+Nothing could be downloaded.|沒有任何檔案可下載。
+Hide|隱藏
+Cancelling…|正在取消…
+Switch to English|Switch to English
 Assets|素材
 Carry on with|要繼續開啟
 from MakerLens Events?|（來自事件檢視器）嗎？
@@ -171,6 +193,16 @@ not encrypted|未加密
 encrypted|已加密
 MIDI: browsers cannot play it. Download it to play it in a media player.|瀏覽器無法播放 MIDI，請下載後用媒體播放器播放。`.split('\n').map(l => l.split('|')));
 const P = [
+  [/^([\d,]+) cop(?:y|ies) hidden$/, '已隱藏 $1 個副本'],
+  [/^no duplicates$/, '沒有重複檔案'], [/^([\d,]+) files have a copy$/, '$1 個檔案有重複'],
+  [/^[Cc]hecking (?:duplicates )?(\d+)%$/, '檢查重複中 $1%'],
+  [/^reading ([\d,]+) more…$/, '尚在讀取 $1 個…'], [/^([\d,]+) unreadable$/, '$1 個無法讀取'],
+  [/^images$/, '圖片'], [/^audio$/, '音訊'],
+  [/^… and (\d+) more$/, '…另有 $1 個'], [/^([\d,]+) files?$/, '$1 個檔案'],
+  [/^Download failed: (.*)$/, '下載失敗：$1'],
+  [/^([\d,]+) file\(s\) saved, ([\d,]+) skipped:$/, '已儲存 $1 個檔案，略過 $2 個：'],
+  [/^Invalid header.*$/, '檔頭不符：密鑰錯誤，或不是 MV／MZ 檔案'],
+  [/^✕ (.*)$/, '✕ $1'],
   [/^([\d,]+) images? · ([\d,]+) audio$/, '$1 張圖片 · $2 個音訊'],
   [/^([\d,]+) images?$/, '$1 張圖片'], [/^([\d,]+) audio$/, '$1 個音訊'],
   [/^([\d,]+) entries$/, '$1 個項目'],
@@ -190,11 +222,13 @@ function tr(s) {
   if (!k) return s;
   if (T.has(k)) return T.get(k);
   for (const [re, to] of P) if (re.test(k)) return k.replace(re, to);
+  if (k.includes('·')) { const out = s.split('·').map(x => { const t = x.trim(), v = tr(t); return x.replace(t, () => v); }).join('·'); if (out !== s) return out; }
   return s;
 }
+window.alert = (a => m => a(String(m).split('\n').map(tr).join('\n')))(window.alert.bind(window));
 function walk(n) {
   if (n.nodeType === 3) {
-    if (n.parentElement?.closest(SKIP)) return;
+    if (n.parentElement?.closest(SKIP) && !/^(Duplicates|Top folder|Same content, other name)$/.test(n.data.trim())) return;
     const v = tr(n.data); if (v !== n.data) n.data = v;
     return;
   }

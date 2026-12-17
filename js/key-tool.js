@@ -1,5 +1,6 @@
-// Fork addition: read the key from one file, and preview PNGs without a key.
+// Fork addition: key-free PNG/OGG preview, automatic key reading and a remembered key.
 const PNG_HEAD = [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82];
+const isRpg = b => b.byteLength > 48 && String.fromCharCode(...new Uint8Array(b, 0, 5)) === 'RPGMV';
 
 function crc32(b) {
   let c = -1;
@@ -7,21 +8,31 @@ function crc32(b) {
   return (c ^ -1) >>> 0;
 }
 
-// Encrypted PNG → plain PNG without the key; null if it is not really a PNG (IHDR CRC fails).
 function restorePng(buffer) {
-  if (buffer.byteLength < 49) return null;
-  const src = new Uint8Array(buffer);
-  if (String.fromCharCode(...src.subarray(0, 5)) !== 'RPGMV') return null;
+  if (!isRpg(buffer)) return null;
   const out = new Uint8Array(buffer.slice(16));
   out.set(PNG_HEAD);
   return crc32(out.subarray(12, 29)) === new DataView(out.buffer).getUint32(29) ? out.buffer : null;
 }
 
-// Key from an encrypted PNG: bytes 16–31 XOR the fixed PNG head.
+// OGG: bytes 0–13 of the first page are fixed; 14–15 (serial) are repeated in the second page.
+function restoreOgg(buffer) {
+  if (!isRpg(buffer)) return null;
+  const o = new Uint8Array(buffer.slice(16));
+  const n = o[26];
+  let next = 27 + n;
+  for (let i = 0; i < n; i++) next += o[27 + i];
+  if (next + 18 > o.length || String.fromCharCode(...o.subarray(next, next + 4)) !== 'OggS'
+      || o[next + 16] !== o[16] || o[next + 17] !== o[17]) return null;
+  o.set([79,103,103,83,0,2,0,0,0,0,0,0,0,0, o[next + 14], o[next + 15]]);
+  return o.buffer;
+}
+
 function recoverKey(buffer) {
-  if (!restorePng(buffer)) return null;
-  const src = new Uint8Array(buffer, 16, 16);
-  return PNG_HEAD.map((v, i) => (v ^ src[i]).toString(16).padStart(2, '0')).join('');
+  const plain = restorePng(buffer) || restoreOgg(buffer);
+  if (!plain) return null;
+  const enc = new Uint8Array(buffer, 16, 16), p = new Uint8Array(plain, 0, 16);
+  return [...p].map((v, i) => (v ^ enc[i]).toString(16).padStart(2, '0')).join('');
 }
 
 function keyFromSystem(text) {
@@ -29,42 +40,66 @@ function keyFromSystem(text) {
   return m ? m[1].toLowerCase() : null;
 }
 
-if (typeof document !== 'undefined') (() => {
+function savedKey() { try { return localStorage.getItem('mvkey') || ''; } catch { return ''; } }
+
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
   const L = (zh, en) => window.LANG === 'en' ? en : zh;
   const make = (tag, props, parent) => parent.appendChild(Object.assign(document.createElement(tag), props));
-  const btn = make('button', { type: 'button', className: 'btn-primary', textContent: L('🔑 讀取密鑰', '🔑 Read key') }, document.body);
-  btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:50';
+  const at = document.getElementById('theme-toggle');
+  const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'btn-ghost btn-sm' });
+  at.before(btn);
+  const show = k => { btn.textContent = k ? `🔑 ${k.slice(0, 4)}…${k.slice(-4)}` : L('🔑 密鑰', '🔑 Key'); };
+  const remember = k => { if (!k) return; try { localStorage.setItem('mvkey', k); } catch {} show(k); };
+  show(savedKey());
+
   const dlg = make('dialog', {}, document.body);
-  dlg.style.cssText = 'margin:auto;padding:20px;width:min(440px,90vw)';
-  make('p', { textContent: L('選擇加密圖片（.rpgmvp / .png_）或 System.json（可多選）', 'Pick encrypted images (.rpgmvp / .png_) or System.json') }, dlg);
-  const pick = make('input', { type: 'file', multiple: true, accept: '.rpgmvp,.png_,.json' }, dlg);
-  const out = make('p', { role: 'status' }, dlg);
-  out.style.cssText = 'word-break:break-all;white-space:pre-line';
+  dlg.style.cssText = 'margin:auto;padding:20px;width:min(440px,90vw);background:var(--s1);color:var(--t)';
+  make('p', { textContent: L('密鑰會從加密圖片、OGG 或 System.json 自動讀取，也可手動貼上。', 'Read automatically from encrypted images, OGG or System.json; you can also paste it.') }, dlg);
+  const input = make('input', { type: 'text', spellcheck: false, maxLength: 200 }, dlg);
+  input.style.cssText = 'width:100%;margin:12px 0;font-family:var(--mono)';
   const bar = make('div', {}, dlg);
   bar.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
-  const action = text => make('button', { type: 'button', className: 'btn-ghost', textContent: text }, bar);
-  const copy = action(L('複製', 'Copy')), apply = action(L('套用', 'Apply')), close = action(L('關閉', 'Close'));
-  let key = '';
-  const sync = () => { copy.disabled = !key; apply.disabled = !key || !S.files.size; };
+  const action = (text, fn) => make('button', { type: 'button', className: 'btn-ghost', textContent: text, onclick: fn }, bar);
+  action(L('複製', 'Copy'), () => navigator.clipboard.writeText(input.value));
+  action(L('套用', 'Apply'), () => {
+    const k = parseKeyInput(input.value);
+    if (!k) { input.select(); return; }
+    remember(k);
+    if (S.files.size) { S.keys = new Map(); applyKey(k); }
+    dlg.close();
+  });
+  action(L('清除', 'Forget'), () => { try { localStorage.removeItem('mvkey'); } catch {} input.value = ''; show(''); });
+  action(L('關閉', 'Close'), () => dlg.close());
+  btn.onclick = () => { input.value = S.key || savedKey(); dlg.showModal(); };
 
-  btn.onclick = () => { key = ''; pick.value = ''; out.textContent = ''; sync(); dlg.showModal(); };
-  pick.onchange = async () => {
-    const found = new Map();
-    let failed = 0;
-    for (const f of pick.files) {
-      let k = null;
-      try {
-        k = /\.json$/i.test(f.name) ? keyFromSystem(await f.text()) : recoverKey(await f.slice(0, 49).arrayBuffer());
-      } catch {}
-      if (k) found.set(k, f.name); else failed++;
+  const commit = window.commitLibrary;
+  window.commitLibrary = (...a) => { commit(...a); remember(a[2]); };
+
+  document.addEventListener('drop', async e => {
+    const [f, more] = e.dataTransfer?.files || [];
+    if (f && !more && /^System\.json$/i.test(f.name)) { remember(keyFromSystem(await f.text())); btn.click(); }
+  }, true);
+
+  const open = window.openPickedFiles;
+  window.openPickedFiles = async (picked, way) => {
+    let found = null;
+    for (const f of picked) {
+      if (/^System\.json$/i.test(f.name)) found = keyFromSystem(await f.text());
+      else if (/\.(rpgmvp|png_|rpgmvo|ogg_)$/i.test(f.name)) found = recoverKey(await f.arrayBuffer());
+      if (found) break;
     }
-    key = found.size === 1 ? [...found.keys()][0] : '';
-    out.textContent = [...found].map(([k, n]) => `${k}（${n}）`).join('\n')
-      + (found.size > 1 ? L('\n找到多組不同密鑰，可能混到不同遊戲的檔案。', '\nDifferent keys found: the files may be from different games.') : '')
-      + (failed ? L(`\n${failed} 個檔案讀不到密鑰（不是加密 PNG，或 System.json 內沒有密鑰）。`, `\nNo key in ${failed} file(s).`) : '');
-    sync();
+    remember(found);
+    // M4A still needs a key: offer the found or remembered one if it opens the file.
+    const m4a = picked.find(f => /\.(rpgmvm|m4a_)$/i.test(f.name)), k = found || savedKey();
+    if (m4a && k && !picked.some(f => /^System\.json$/i.test(f.name)) && keyOpens(await m4a.slice(0, 32).arrayBuffer(), k, true))
+      picked = [...picked, new File([JSON.stringify({ encryptionKey: k })], 'System.json')];
+    return open(picked, way);
   };
-  copy.onclick = () => navigator.clipboard.writeText(key).then(() => { copy.textContent = L('已複製', 'Copied'); setTimeout(() => copy.textContent = L('複製', 'Copy'), 1200); });
-  apply.onclick = () => { S.keys = new Map(); applyKey(key); dlg.close(); };
-  close.onclick = () => dlg.close();
-})();
+
+  // Loose files pile up, so give a way to empty the list; double-click resets the zoom.
+  const clear = Object.assign(document.createElement('button'), { type: 'button', className: 'btn-ghost btn-sm', textContent: L('清空', 'Clear files'), hidden: true, onclick: () => location.reload() });
+  btn.before(clear);
+  const committed = window.commitLibrary;
+  window.commitLibrary = (...a) => { committed(...a); clear.hidden = !a[0].loose; };
+  if (matchMedia('(pointer:fine)').matches) EL.lbImg.addEventListener('dblclick', () => _lbReset());
+});
