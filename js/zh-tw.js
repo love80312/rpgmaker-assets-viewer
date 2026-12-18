@@ -1,7 +1,27 @@
 // Fork addition: Traditional Chinese (Taiwan) UI. Translates the DOM; upstream strings stay untouched.
 (() => {
 if (window.LANG === 'en') return;
-const T = new Map(`Top folder|最上層資料夾
+const T = new Map(`Unknown layout, scanning for media|資料夾結構不明，正在掃描素材
+No supported media files found|找不到支援的素材檔案
+Make sure you selected a valid RPG Maker game folder|請確認選擇的是有效的 RPG Maker 遊戲資料夾
+None found|沒有找到
+Unique only on|僅顯示不重複：開啟
+Unique only off|僅顯示不重複：關閉
+Files with identical content will appear here|內容相同的檔案會顯示在這裡
+Every file in this game has unique content|此遊戲的所有檔案內容都不重複
+Opening archive|正在開啟封存檔
+Opening files|正在開啟檔案
+Opening game link|正在開啟遊戲連結
+Indexed|已索引
+Not an XYZ image|不是 XYZ 圖片
+XYZ image too large|XYZ 圖片過大
+XYZ image data is cut short|XYZ 圖片資料不完整
+Key too short (needs 32 hex characters)|密鑰太短（需要 32 個十六進位字元）
+Not a valid RGSSAD file (too short)|不是有效的 RGSSAD 檔案（檔案太短）
+Not a valid RGSSAD file|不是有效的 RGSSAD 檔案
+RGSSAD v0 is not supported (only v1 and v3 are supported)|不支援 RGSSAD v0（僅支援 v1 與 v3）
+Unknown tool.|未知的工具。
+Top folder|最上層資料夾
 Same content, other name|內容相同、名稱不同
 Same content|內容相同
 Duplicates|重複檔案
@@ -193,6 +213,11 @@ not encrypted|未加密
 encrypted|已加密
 MIDI: browsers cannot play it. Download it to play it in a media player.|瀏覽器無法播放 MIDI，請下載後用媒體播放器播放。`.split('\n').map(l => l.split('|')));
 const P = [
+  [/^"(.*)" is a folder inside the game and holds no images or audio\. Select the folder above it instead, the game's main folder:.*$/, (m, n) => `「${n}」是遊戲內部的資料夾，沒有圖片或音訊。請改選上一層：遊戲主資料夾（內含 img/ 與 audio/，或 Graphics/ 與 Audio/，或 .rgss 封存檔，通常和 Game.exe 在同一層）。`],
+  [/^No images or audio found(?: in "(.*)")?\. Select the game's main folder:.*$/, (m, n) => `找不到圖片或音訊${n ? `（「${n}」中）` : ''}。請選擇遊戲主資料夾（內含 img/ 與 audio/，或 Graphics/ 與 Audio/，或 .rgss 封存檔，通常和 Game.exe 在同一層）。`],
+  [/^Indexing in background: ([\d,]+) \/ ([\d,]+) files(, still scanning folders)?\. Thumbnails load as you scroll\.$/, (m, a, b, c) => `背景索引中：${a}／${b} 個檔案${c ? '，仍在掃描資料夾' : ''}。捲動時才載入縮圖。`],
+  [/^Loop (.+) → end$/, '循環 $1 → 結尾'], [/^Loop (.+) → (.+)$/, '循環 $1 → $2'],
+  [/^([\d,]+) identical cop(?:y|ies)$/, '$1 個相同副本'], [/^([\d,]+) folders?$/, '$1 個資料夾'],
   [/^([\d,]+) cop(?:y|ies) hidden$/, '已隱藏 $1 個副本'],
   [/^no duplicates$/, '沒有重複檔案'], [/^([\d,]+) files have a copy$/, '$1 個檔案有重複'],
   [/^[Cc]hecking (?:duplicates )?(\d+)%$/, '檢查重複中 $1%'],
@@ -202,7 +227,6 @@ const P = [
   [/^Download failed: (.*)$/, '下載失敗：$1'],
   [/^([\d,]+) file\(s\) saved, ([\d,]+) skipped:$/, '已儲存 $1 個檔案，略過 $2 個：'],
   [/^Invalid header.*$/, '檔頭不符：密鑰錯誤，或不是 MV／MZ 檔案'],
-  [/^✕ (.*)$/, '✕ $1'],
   [/^([\d,]+) images? · ([\d,]+) audio$/, '$1 張圖片 · $2 個音訊'],
   [/^([\d,]+) images?$/, '$1 張圖片'], [/^([\d,]+) audio$/, '$1 個音訊'],
   [/^([\d,]+) entries$/, '$1 個項目'],

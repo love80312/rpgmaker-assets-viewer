@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-const api = new Function(fs.readFileSync('js/key-tool.js', 'utf8') + 'return { restorePng, recoverKey }')();
+const api = new Function(fs.readFileSync('js/key-tool.js', 'utf8') + 'return { restorePng, recoverKey, encryptMVMZ }')();
 test('restore and recover key; reject non-PNG', () => {
   const png = Buffer.alloc(40);
   png.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);
@@ -16,4 +16,15 @@ test('restore and recover key; reject non-PNG', () => {
   assert.deepEqual(Buffer.from(api.restorePng(ab)), png);
   new Uint8Array(ab)[45] ^= 1;
   assert.equal(api.recoverKey(ab), null);
+});
+
+test('encryptMVMZ round trip', () => {
+  const plain = new Uint8Array(40).map((_, i) => i * 7).buffer;
+  const key = '00112233445566778899aabbccddeeff';
+  const out = new Uint8Array(api.encryptMVMZ(plain, key));
+  assert.equal(Buffer.from(out.subarray(0, 5)).toString(), 'RPGMV');
+  const back = Buffer.from(out.subarray(16));
+  for (let i = 0; i < 16; i++) back[i] ^= parseInt(key.substr(i * 2, 2), 16);
+  assert.deepEqual(back, Buffer.from(plain));
+  assert.throws(() => api.encryptMVMZ(plain, 'abcd'));
 });
